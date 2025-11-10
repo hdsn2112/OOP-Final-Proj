@@ -1,0 +1,170 @@
+import java.util.Scanner;
+
+// 👇 Base class that represents a general person
+class Person {
+    // 🧱 Private attributes (Encapsulation)
+    private String name;
+    private int age;
+    private double height; // in cm
+    private double weight; // in kg
+
+    // 🏗️ Constructor - runs automatically when we create a Person object
+    public Person(String name, int age, double height, double weight) {
+        this.name = name;
+        this.age = age;
+        this.height = height;
+        this.weight = weight;
+    }
+
+    // 🧩 Getters and Setters (Encapsulation)
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public int getAge() { return age; }
+    public void setAge(int age) {
+        if (age > 0) this.age = age;
+        else System.out.println("Age must be positive!");
+    }
+
+    public double getHeight() { return height; }
+    public void setHeight(double height) {
+        if (height > 0) this.height = height;
+        else System.out.println("Height must be positive!");
+    }
+
+    public double getWeight() { return weight; }
+    public void setWeight(double weight) {
+        if (weight > 0) this.weight = weight;
+        else System.out.println("Weight must be positive!");
+    }
+
+    // 🧠 Method to compute BMR (will be overridden by subclasses)
+    public double calculateBMR() {
+        return 0; // placeholder, because it depends on gender
+    }
+
+    // 💬 Display info
+    public void displayInfo() {
+        System.out.println("\n--- Personal Information ---");
+        System.out.println("Name: " + name);
+        System.out.println("Age: " + age);
+        System.out.println("Height: " + height + " cm");
+        System.out.println("Weight: " + weight + " kg");
+    }
+}
+
+// 👇 Subclass for Male (inherits from Person)
+class Male extends Person {
+    // 🏗️ Constructor calls parent constructor using "super"
+    public Male(String name, int age, double height, double weight) {
+        super(name, age, height, weight);
+    }
+
+    // 🔁 Method Overriding — same name, different behavior
+    @Override
+    public double calculateBMR() {
+        // Harris-Benedict formula for males
+        return 88.362 + (13.397 * getWeight()) + (4.799 * getHeight()) - (5.677 * getAge());
+    }
+}
+
+// 👇 Subclass for Female (inherits from Person)
+class Female extends Person {
+    public Female(String name, int age, double height, double weight) {
+        super(name, age, height, weight);
+    }
+
+    @Override
+    public double calculateBMR() {
+        // Harris-Benedict formula for females
+        return 447.593 + (9.247 * getWeight()) + (3.098 * getHeight()) - (4.330 * getAge());
+    }
+}
+
+// 👇 Utility class to calculate calorie goals
+class CalorieCalculator {
+    // 🔢 Method to calculate maintenance calories (using activity multiplier)
+    public static double calculateMaintenance(double bmr, double activityLevel) {
+        return bmr * activityLevel;
+    }
+
+    // 📉 Deficit = for weight loss (eat less)
+    public static double calculateDeficit(double maintenance) {
+        return maintenance - 500; // lose ~0.5kg per week
+    }
+
+    // 📈 Surplus = for weight gain (eat more)
+    public static double calculateSurplus(double maintenance) {
+        return maintenance + 500; // gain ~0.5kg per week
+    }
+}
+
+// 👇 Main class — where the program actually runs
+public class Main {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        System.out.println("=== Calorie Deficit Calculator ===");
+
+        // 🧍 User input section
+        System.out.print("Enter your name: ");
+        String name = input.nextLine();
+
+        System.out.print("Enter your age: ");
+        int age = input.nextInt();
+
+        System.out.print("Enter your height (cm): ");
+        double height = input.nextDouble();
+
+        System.out.print("Enter your weight (kg): ");
+        double weight = input.nextDouble();
+
+        System.out.print("Enter gender (M/F): ");
+        char gender = input.next().charAt(0);
+
+        // 🧬 Create a Person object depending on gender
+        Person user;
+        if (gender == 'M' || gender == 'm') {
+            user = new Male(name, age, height, weight);
+        } else {
+            user = new Female(name, age, height, weight);
+        }
+
+        // 💪 Ask for activity level
+        System.out.println("\nSelect your activity level:");
+        System.out.println("1. Sedentary (little or no exercise)");
+        System.out.println("2. Lightly active (1–3 days/week)");
+        System.out.println("3. Moderately active (3–5 days/week)");
+        System.out.println("4. Very active (6–7 days/week)");
+        System.out.println("5. Super active (intense training)");
+        System.out.print("Enter choice (1–5): ");
+        int choice = input.nextInt();
+
+        // 🧮 Assign multiplier based on activity
+        double activityLevel = switch (choice) {
+            case 1 -> 1.2;
+            case 2 -> 1.375;
+            case 3 -> 1.55;
+            case 4 -> 1.725;
+            case 5 -> 1.9;
+            default -> 1.2;
+        };
+
+        // ⚙️ Perform calculations
+        double bmr = user.calculateBMR(); // different for male/female
+        double maintenance = CalorieCalculator.calculateMaintenance(bmr, activityLevel);
+        double deficit = CalorieCalculator.calculateDeficit(maintenance);
+        double surplus = CalorieCalculator.calculateSurplus(maintenance);
+
+        // 📊 Display results
+        user.displayInfo();
+        System.out.println("\n--- Calorie Results ---");
+        System.out.printf("BMR: %.2f calories/day%n", bmr);
+        System.out.printf("Maintenance Calories: %.2f/day%n", maintenance);
+        System.out.printf("To Lose Weight: %.2f/day%n", deficit);
+        System.out.printf("To Gain Weight: %.2f/day%n", surplus);
+
+        System.out.println("\nStay consistent and healthy, " + user.getName() + "!");
+        input.close();
+    }
+}
