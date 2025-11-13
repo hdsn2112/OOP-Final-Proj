@@ -1,170 +1,234 @@
-import java.util.Scanner;
+import java.io.*;
+import java.util.*;
 
-// 👇 Base class that represents a general person
-class Person {
-    // 🧱 Private attributes (Encapsulation)
+// =================== USER CLASS ===================
+class User implements Serializable {
+    // Encapsulation: all fields are private
     private String name;
     private int age;
-    private double height; // in cm
-    private double weight; // in kg
+    private double height; // cm
+    private double weight; // kg
+    private String gender;
 
-    // 🏗️ Constructor - runs automatically when we create a Person object
-    public Person(String name, int age, double height, double weight) {
+    public User(String name, int age, double height, double weight, String gender) {
         this.name = name;
         this.age = age;
         this.height = height;
         this.weight = weight;
+        this.gender = gender;
     }
 
-    // 🧩 Getters and Setters (Encapsulation)
+    // Getters and Setters (Encapsulation)
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
     public int getAge() { return age; }
-    public void setAge(int age) {
-        if (age > 0) this.age = age;
-        else System.out.println("Age must be positive!");
-    }
-
     public double getHeight() { return height; }
-    public void setHeight(double height) {
-        if (height > 0) this.height = height;
-        else System.out.println("Height must be positive!");
-    }
-
     public double getWeight() { return weight; }
-    public void setWeight(double weight) {
-        if (weight > 0) this.weight = weight;
-        else System.out.println("Weight must be positive!");
-    }
+    public String getGender() { return gender; }
 
-    // 🧠 Method to compute BMR (will be overridden by subclasses)
-    public double calculateBMR() {
-        return 0; // placeholder, because it depends on gender
-    }
-
-    // 💬 Display info
-    public void displayInfo() {
-        System.out.println("\n--- Personal Information ---");
-        System.out.println("Name: " + name);
-        System.out.println("Age: " + age);
-        System.out.println("Height: " + height + " cm");
-        System.out.println("Weight: " + weight + " kg");
-    }
+    public void setWeight(double weight) { this.weight = weight; }
 }
 
-// 👇 Subclass for Male (inherits from Person)
-class Male extends Person {
-    // 🏗️ Constructor calls parent constructor using "super"
-    public Male(String name, int age, double height, double weight) {
-        super(name, age, height, weight);
+// =================== FITNESS TRACKER CLASS ===================
+class FitnessTracker implements Serializable {
+    private User user;
+    private String goal;
+    private double targetCalories;
+    private List<Double> weeklyWeights = new ArrayList<>();
+
+    public FitnessTracker(User user, String goal) {
+        this.user = user;
+        this.goal = goal;
+        this.targetCalories = calculateCalories(user);
     }
 
-    // 🔁 Method Overriding — same name, different behavior
-    @Override
-    public double calculateBMR() {
-        // Harris-Benedict formula for males
-        return 88.362 + (13.397 * getWeight()) + (4.799 * getHeight()) - (5.677 * getAge());
-    }
-}
-
-// 👇 Subclass for Female (inherits from Person)
-class Female extends Person {
-    public Female(String name, int age, double height, double weight) {
-        super(name, age, height, weight);
-    }
-
-    @Override
-    public double calculateBMR() {
-        // Harris-Benedict formula for females
-        return 447.593 + (9.247 * getWeight()) + (3.098 * getHeight()) - (4.330 * getAge());
-    }
-}
-
-// 👇 Utility class to calculate calorie goals
-class CalorieCalculator {
-    // 🔢 Method to calculate maintenance calories (using activity multiplier)
-    public static double calculateMaintenance(double bmr, double activityLevel) {
-        return bmr * activityLevel;
-    }
-
-    // 📉 Deficit = for weight loss (eat less)
-    public static double calculateDeficit(double maintenance) {
-        return maintenance - 500; // lose ~0.5kg per week
-    }
-
-    // 📈 Surplus = for weight gain (eat more)
-    public static double calculateSurplus(double maintenance) {
-        return maintenance + 500; // gain ~0.5kg per week
-    }
-}
-
-// 👇 Main class — where the program actually runs
-public class Main {
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-
-        System.out.println("=== Calorie Deficit Calculator ===");
-
-        // 🧍 User input section
-        System.out.print("Enter your name: ");
-        String name = input.nextLine();
-
-        System.out.print("Enter your age: ");
-        int age = input.nextInt();
-
-        System.out.print("Enter your height (cm): ");
-        double height = input.nextDouble();
-
-        System.out.print("Enter your weight (kg): ");
-        double weight = input.nextDouble();
-
-        System.out.print("Enter gender (M/F): ");
-        char gender = input.next().charAt(0);
-
-        // 🧬 Create a Person object depending on gender
-        Person user;
-        if (gender == 'M' || gender == 'm') {
-            user = new Male(name, age, height, weight);
+    // ======= Calorie Calculation Method =======
+    private double calculateCalories(User user) {
+        double bmr;
+        if (user.getGender().equalsIgnoreCase("M")) {
+            bmr = 66.47 + (13.75 * user.getWeight()) + (5.003 * user.getHeight()) - (6.755 * user.getAge());
         } else {
-            user = new Female(name, age, height, weight);
+            bmr = 655.1 + (9.563 * user.getWeight()) + (1.850 * user.getHeight()) - (4.676 * user.getAge());
         }
 
-        // 💪 Ask for activity level
-        System.out.println("\nSelect your activity level:");
-        System.out.println("1. Sedentary (little or no exercise)");
-        System.out.println("2. Lightly active (1–3 days/week)");
-        System.out.println("3. Moderately active (3–5 days/week)");
-        System.out.println("4. Very active (6–7 days/week)");
-        System.out.println("5. Super active (intense training)");
-        System.out.print("Enter choice (1–5): ");
-        int choice = input.nextInt();
+        // Apply calorie goal adjustment
+        switch (goal.toLowerCase()) {
+            case "lose": return bmr - 500;
+            case "gain": return bmr + 500;
+            default: return bmr;
+        }
+    }
 
-        // 🧮 Assign multiplier based on activity
-        double activityLevel = switch (choice) {
-            case 1 -> 1.2;
-            case 2 -> 1.375;
-            case 3 -> 1.55;
-            case 4 -> 1.725;
-            case 5 -> 1.9;
-            default -> 1.2;
-        };
+    // ======= Record Weight =======
+    public void recordWeight(double newWeight) {
+        weeklyWeights.add(newWeight);
+        user.setWeight(newWeight);
+        System.out.println("Weight recorded for Day " + weeklyWeights.size());
+    }
 
-        // ⚙️ Perform calculations
-        double bmr = user.calculateBMR(); // different for male/female
-        double maintenance = CalorieCalculator.calculateMaintenance(bmr, activityLevel);
-        double deficit = CalorieCalculator.calculateDeficit(maintenance);
-        double surplus = CalorieCalculator.calculateSurplus(maintenance);
+    // ======= Show 7-Day Progress =======
+    public void showProgress() {
+        System.out.println("\n=== 7-Day Progress ===");
+        if (weeklyWeights.isEmpty()) {
+            System.out.println("No weight data yet.");
+            return;
+        }
+        for (int i = 0; i < weeklyWeights.size(); i++) {
+            System.out.println("Day " + (i + 1) + ": " + weeklyWeights.get(i) + " kg");
+        }
+    }
 
-        // 📊 Display results
-        user.displayInfo();
-        System.out.println("\n--- Calorie Results ---");
-        System.out.printf("BMR: %.2f calories/day%n", bmr);
-        System.out.printf("Maintenance Calories: %.2f/day%n", maintenance);
-        System.out.printf("To Lose Weight: %.2f/day%n", deficit);
-        System.out.printf("To Gain Weight: %.2f/day%n", surplus);
+    // ======= Show Meal Plan (Polymorphism Example) =======
+    public void showMealPlan() {
+        System.out.println("\n--- Suggested Meal Plan (" + goal.toUpperCase() + ") ---");
+        System.out.printf("Target Calories: %.2f kcal/day%n", targetCalories);
 
-        System.out.println("\nStay consistent and healthy, " + user.getName() + "!");
-        input.close();
+        if (goal.equalsIgnoreCase("lose")) {
+            System.out.println("Breakfast: Oatmeal + Banana");
+            System.out.println("Lunch: Grilled Chicken + Salad");
+            System.out.println("Dinner: Fish + Steamed Veggies");
+        } else if (goal.equalsIgnoreCase("gain")) {
+            System.out.println("Breakfast: Eggs + Rice");
+            System.out.println("Lunch: Chicken + Pasta");
+            System.out.println("Dinner: Beef + Potatoes");
+        } else {
+            System.out.println("Balanced meal plan for maintenance.");
+        }
+    }
+
+    // ======= Show Workout Plan (Polymorphism Example) =======
+    public void showWorkoutPlan() {
+        System.out.println("\n--- Workout Plan (" + goal.toUpperCase() + ") ---");
+
+        if (goal.equalsIgnoreCase("lose")) {
+            System.out.println("Day 1: Cardio + Core");
+            System.out.println("Day 2: Full Body Workout");
+            System.out.println("Day 3: Rest or Light Activity");
+            System.out.println("Day 4: HIIT + Core");
+            System.out.println("Day 5: Stretch + Recovery");
+        } else if (goal.equalsIgnoreCase("gain")) {
+            System.out.println("Day 1: Chest & Triceps");
+            System.out.println("Day 2: Back & Biceps");
+            System.out.println("Day 3: Rest");
+            System.out.println("Day 4: Legs & Shoulders");
+            System.out.println("Day 5: Core + Strength");
+        } else {
+            System.out.println("Balanced training for overall fitness.");
+        }
+    }
+
+    // ======= NEW FEATURE: Weekly Summary Report =======
+    public void showWeeklySummary() {
+        System.out.println("\n=== Weekly Summary Report ===");
+        if (weeklyWeights.size() < 2) {
+            System.out.println("You need at least 2 recorded weights to generate a summary.");
+            return;
+        }
+
+        double startWeight = weeklyWeights.get(0);
+        double currentWeight = weeklyWeights.get(weeklyWeights.size() - 1);
+        double totalChange = currentWeight - startWeight;
+
+        System.out.println("User: " + user.getName());
+        System.out.println("Start Weight: " + startWeight + " kg");
+        System.out.println("Current Weight: " + currentWeight + " kg");
+        System.out.printf("Total Change: %.2f kg%n", totalChange);
+        System.out.printf("Average Calories: %.2f kcal/day%n", targetCalories);
+        System.out.println("Goal: " + goal);
+
+        if (totalChange < 0) {
+            System.out.println("Result: Great job! You lost " + Math.abs(totalChange) + " kg this week!");
+        } else if (totalChange > 0) {
+            System.out.println("Result: You gained " + totalChange + " kg — keep training hard!");
+        } else {
+            System.out.println("Result: No change yet — stay consistent!");
+        }
+
+        System.out.println("=================================\n");
+    }
+
+    // ======= Getter for Calorie Info =======
+    public double getTargetCalories() { return targetCalories; }
+}
+
+// =================== MAIN CLASS ===================
+public class Main {
+    private static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        System.out.println("=== FITNESS TRACKER APP ===");
+        System.out.print("Enter your name: ");
+        String name = sc.nextLine();
+
+        FitnessTracker tracker = loadUserData(name);
+        if (tracker == null) {
+            System.out.print("Enter your age: ");
+            int age = sc.nextInt();
+            System.out.print("Enter your height (cm): ");
+            double height = sc.nextDouble();
+            System.out.print("Enter your weight (kg): ");
+            double weight = sc.nextDouble();
+            sc.nextLine(); // consume newline
+            System.out.print("Gender (M/F): ");
+            String gender = sc.nextLine();
+            System.out.print("Goal (lose/gain/maintain): ");
+            String goal = sc.nextLine();
+
+            User user = new User(name, age, height, weight, gender);
+            tracker = new FitnessTracker(user, goal);
+            System.out.println("\nNew profile created successfully!");
+        } else {
+            System.out.println("Welcome back, " + name + "! Your data has been loaded.");
+        }
+
+        int choice;
+        do {
+            System.out.println("\n=== MENU ===");
+            System.out.println("1. Show Calorie Info");
+            System.out.println("2. View Meal Plan");
+            System.out.println("3. View Workout Plan");
+            System.out.println("4. Record Weight");
+            System.out.println("5. Show 7-Day Progress");
+            System.out.println("6. Save Data & Exit");
+            System.out.println("7. Weekly Summary Report");
+            System.out.print("Choose: ");
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1 -> System.out.printf("Target Calories: %.2f kcal/day%n", tracker.getTargetCalories());
+                case 2 -> tracker.showMealPlan();
+                case 3 -> tracker.showWorkoutPlan();
+                case 4 -> {
+                    System.out.print("Enter today's weight (kg): ");
+                    double w = sc.nextDouble();
+                    tracker.recordWeight(w);
+                }
+                case 5 -> tracker.showProgress();
+                case 6 -> saveUserData(name, tracker);
+                case 7 -> tracker.showWeeklySummary();
+                default -> System.out.println("Invalid choice! Try again.");
+            }
+        } while (choice != 6);
+
+        System.out.println("Goodbye! Stay consistent and healthy!");
+    }
+
+    // ======= SAVE DATA =======
+    private static void saveUserData(String name, FitnessTracker tracker) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(name + ".dat"))) {
+            oos.writeObject(tracker);
+            System.out.println("Data saved successfully!");
+        } catch (IOException e) {
+            System.out.println("Error saving data: " + e.getMessage());
+        }
+    }
+
+    // ======= LOAD DATA =======
+    private static FitnessTracker loadUserData(String name) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(name + ".dat"))) {
+            return (FitnessTracker) ois.readObject();
+        } catch (Exception e) {
+            return null; // No saved file found
+        }
     }
 }
