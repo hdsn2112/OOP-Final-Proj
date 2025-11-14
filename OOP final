@@ -3,7 +3,6 @@ import java.util.*;
 
 // =================== USER CLASS ===================
 class User implements Serializable {
-    // Encapsulation: all fields are private
     private String name;
     private int age;
     private double height; // cm
@@ -18,7 +17,6 @@ class User implements Serializable {
         this.gender = gender;
     }
 
-    // Getters and Setters (Encapsulation)
     public String getName() { return name; }
     public int getAge() { return age; }
     public double getHeight() { return height; }
@@ -41,7 +39,7 @@ class FitnessTracker implements Serializable {
         this.targetCalories = calculateCalories(user);
     }
 
-    // ======= Calorie Calculation Method =======
+    // Calorie Calculation
     private double calculateCalories(User user) {
         double bmr;
         if (user.getGender().equalsIgnoreCase("M")) {
@@ -50,7 +48,6 @@ class FitnessTracker implements Serializable {
             bmr = 655.1 + (9.563 * user.getWeight()) + (1.850 * user.getHeight()) - (4.676 * user.getAge());
         }
 
-        // Apply calorie goal adjustment
         switch (goal.toLowerCase()) {
             case "lose": return bmr - 500;
             case "gain": return bmr + 500;
@@ -58,14 +55,14 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // ======= Record Weight =======
+    // Record Weight
     public void recordWeight(double newWeight) {
         weeklyWeights.add(newWeight);
         user.setWeight(newWeight);
         System.out.println("Weight recorded for Day " + weeklyWeights.size());
     }
 
-    // ======= Show 7-Day Progress =======
+    // Show 7-Day Progress
     public void showProgress() {
         System.out.println("\n=== 7-Day Progress ===");
         if (weeklyWeights.isEmpty()) {
@@ -77,10 +74,12 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // ======= Show Meal Plan (Polymorphism Example) =======
+    // Show Meal Plan
     public void showMealPlan() {
         System.out.println("\n--- Suggested Meal Plan (" + goal.toUpperCase() + ") ---");
-        System.out.printf("Target Calories: %.2f kcal/day%n", targetCalories);
+
+        double roundedCalories = Math.round(targetCalories * 100.0) / 100.0;
+        System.out.println("Target Calories: " + roundedCalories + " kcal/day");
 
         if (goal.equalsIgnoreCase("lose")) {
             System.out.println("Breakfast: Oatmeal + Banana");
@@ -95,7 +94,7 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // ======= Show Workout Plan (Polymorphism Example) =======
+    // Show Workout Plan
     public void showWorkoutPlan() {
         System.out.println("\n--- Workout Plan (" + goal.toUpperCase() + ") ---");
 
@@ -116,7 +115,7 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // ======= NEW FEATURE: Weekly Summary Report =======
+    // Weekly Summary
     public void showWeeklySummary() {
         System.out.println("\n=== Weekly Summary Report ===");
         if (weeklyWeights.size() < 2) {
@@ -127,18 +126,20 @@ class FitnessTracker implements Serializable {
         double startWeight = weeklyWeights.get(0);
         double currentWeight = weeklyWeights.get(weeklyWeights.size() - 1);
         double totalChange = currentWeight - startWeight;
+        double roundedCalories = Math.round(targetCalories * 100.0) / 100.0;
+        double roundedChange = Math.round(totalChange * 100.0) / 100.0;
 
         System.out.println("User: " + user.getName());
         System.out.println("Start Weight: " + startWeight + " kg");
         System.out.println("Current Weight: " + currentWeight + " kg");
-        System.out.printf("Total Change: %.2f kg%n", totalChange);
-        System.out.printf("Average Calories: %.2f kcal/day%n", targetCalories);
+        System.out.println("Total Change: " + roundedChange + " kg");
+        System.out.println("Average Calories: " + roundedCalories + " kcal/day");
         System.out.println("Goal: " + goal);
 
         if (totalChange < 0) {
-            System.out.println("Result: Great job! You lost " + Math.abs(totalChange) + " kg this week!");
+            System.out.println("Result: Great job! You lost " + Math.abs(roundedChange) + " kg this week!");
         } else if (totalChange > 0) {
-            System.out.println("Result: You gained " + totalChange + " kg — keep training hard!");
+            System.out.println("Result: You gained " + roundedChange + " kg — keep training hard!");
         } else {
             System.out.println("Result: No change yet — stay consistent!");
         }
@@ -146,7 +147,6 @@ class FitnessTracker implements Serializable {
         System.out.println("=================================\n");
     }
 
-    // ======= Getter for Calorie Info =======
     public double getTargetCalories() { return targetCalories; }
 }
 
@@ -195,7 +195,10 @@ public class Main {
             sc.nextLine();
 
             switch (choice) {
-                case 1 -> System.out.printf("Target Calories: %.2f kcal/day%n", tracker.getTargetCalories());
+                case 1 -> {
+                    double roundedCalories = Math.round(tracker.getTargetCalories() * 100.0) / 100.0;
+                    System.out.println("Target Calories: " + roundedCalories + " kcal/day");
+                }
                 case 2 -> tracker.showMealPlan();
                 case 3 -> tracker.showWorkoutPlan();
                 case 4 -> {
@@ -213,7 +216,7 @@ public class Main {
         System.out.println("Goodbye! Stay consistent and healthy!");
     }
 
-    // ======= SAVE DATA =======
+    // Save Data
     private static void saveUserData(String name, FitnessTracker tracker) {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(name + ".dat"))) {
             oos.writeObject(tracker);
@@ -223,12 +226,12 @@ public class Main {
         }
     }
 
-    // ======= LOAD DATA =======
+    // Load Data
     private static FitnessTracker loadUserData(String name) {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(name + ".dat"))) {
             return (FitnessTracker) ois.readObject();
         } catch (Exception e) {
-            return null; // No saved file found
+            return null;
         }
     }
 }
