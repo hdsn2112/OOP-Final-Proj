@@ -26,6 +26,71 @@ class User implements Serializable {
     public void setWeight(double weight) { this.weight = weight; }
 }
 
+// =================== ABSTRACT PLAN CLASS ===================
+abstract class Plan implements Serializable {
+    protected String goal;
+
+    public Plan(String goal) {
+        this.goal = goal;
+    }
+
+    public abstract void showPlan();
+}
+
+// =================== MEAL PLAN CLASS ===================
+class MealPlan extends Plan {
+
+    public MealPlan(String goal) {
+        super(goal);
+    }
+
+    @Override
+    public void showPlan() {
+        System.out.println("\n--- Suggested Meal Plan (" + goal.toUpperCase() + ") ---");
+
+        if (goal.equalsIgnoreCase("lose")) {
+            System.out.println("Breakfast: Oatmeal + Banana");
+            System.out.println("Lunch: Grilled Chicken + Salad");
+            System.out.println("Dinner: Fish + Steamed Veggies");
+        } else if (goal.equalsIgnoreCase("gain")) {
+            System.out.println("Breakfast: Eggs + Rice");
+            System.out.println("Lunch: Chicken + Pasta");
+            System.out.println("Dinner: Beef + Potatoes");
+        } else {
+            System.out.println("Balanced meal plan for maintenance.");
+        }
+    }
+}
+
+// =================== WORKOUT PLAN CLASS ===================
+class WorkoutPlan extends Plan {
+
+    public WorkoutPlan(String goal) {
+        super(goal);
+    }
+
+    @Override
+    public void showPlan() {
+        System.out.println("\n--- Workout Plan (" + goal.toUpperCase() + ") ---");
+
+        if (goal.equalsIgnoreCase("lose")) {
+            System.out.println("Day 1: Cardio + Core");
+            System.out.println("Day 2: Full Body Workout");
+            System.out.println("Day 3: Rest or Light Activity");
+            System.out.println("Day 4: HIIT + Core");
+            System.out.println("Day 5: Stretch + Recovery");
+        } else if (goal.equalsIgnoreCase("gain")) {
+            System.out.println("Day 1: Chest & Triceps");
+            System.out.println("Day 2: Back & Biceps");
+            System.out.println("Day 3: Rest");
+            System.out.println("Day 4: Legs & Shoulders");
+            System.out.println("Day 5: Core + Strength");
+        } else {
+            System.out.println("Balanced training for overall fitness.");
+        }
+    }
+}
+
 // =================== FITNESS TRACKER CLASS ===================
 class FitnessTracker implements Serializable {
     private User user;
@@ -33,10 +98,17 @@ class FitnessTracker implements Serializable {
     private double targetCalories;
     private List<Double> weeklyWeights = new ArrayList<>();
 
+    // Using inheritance
+    private MealPlan mealPlan;
+    private WorkoutPlan workoutPlan;
+
     public FitnessTracker(User user, String goal) {
         this.user = user;
         this.goal = goal;
         this.targetCalories = calculateCalories(user);
+
+        this.mealPlan = new MealPlan(goal);
+        this.workoutPlan = new WorkoutPlan(goal);
     }
 
     // Calorie Calculation
@@ -74,45 +146,14 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // Show Meal Plan
+    // Show Meal Plan using inheritance
     public void showMealPlan() {
-        System.out.println("\n--- Suggested Meal Plan (" + goal.toUpperCase() + ") ---");
-
-        double roundedCalories = Math.round(targetCalories * 100.0) / 100.0;
-        System.out.println("Target Calories: " + roundedCalories + " kcal/day");
-
-        if (goal.equalsIgnoreCase("lose")) {
-            System.out.println("Breakfast: Oatmeal + Banana");
-            System.out.println("Lunch: Grilled Chicken + Salad");
-            System.out.println("Dinner: Fish + Steamed Veggies");
-        } else if (goal.equalsIgnoreCase("gain")) {
-            System.out.println("Breakfast: Eggs + Rice");
-            System.out.println("Lunch: Chicken + Pasta");
-            System.out.println("Dinner: Beef + Potatoes");
-        } else {
-            System.out.println("Balanced meal plan for maintenance.");
-        }
+        mealPlan.showPlan();
     }
 
-    // Show Workout Plan
+    // Show Workout Plan using inheritance
     public void showWorkoutPlan() {
-        System.out.println("\n--- Workout Plan (" + goal.toUpperCase() + ") ---");
-
-        if (goal.equalsIgnoreCase("lose")) {
-            System.out.println("Day 1: Cardio + Core");
-            System.out.println("Day 2: Full Body Workout");
-            System.out.println("Day 3: Rest or Light Activity");
-            System.out.println("Day 4: HIIT + Core");
-            System.out.println("Day 5: Stretch + Recovery");
-        } else if (goal.equalsIgnoreCase("gain")) {
-            System.out.println("Day 1: Chest & Triceps");
-            System.out.println("Day 2: Back & Biceps");
-            System.out.println("Day 3: Rest");
-            System.out.println("Day 4: Legs & Shoulders");
-            System.out.println("Day 5: Core + Strength");
-        } else {
-            System.out.println("Balanced training for overall fitness.");
-        }
+        workoutPlan.showPlan();
     }
 
     // Weekly Summary
