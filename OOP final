@@ -2,13 +2,15 @@ import java.io.*;
 import java.util.*;
 
 // =================== USER CLASS ===================
+// Stores personal user information and makes it serializable (able to save in file)
 class User implements Serializable {
     private String name;
     private int age;
-    private double height; // cm
-    private double weight; // kg
+    private double height; // in centimeters
+    private double weight; // in kilograms
     private String gender;
 
+    // Constructor to initialize user information
     public User(String name, int age, double height, double weight, String gender) {
         this.name = name;
         this.age = age;
@@ -17,28 +19,32 @@ class User implements Serializable {
         this.gender = gender;
     }
 
+    // Getter Methods (used to safely access private attributes)
     public String getName() { return name; }
     public int getAge() { return age; }
     public double getHeight() { return height; }
     public double getWeight() { return weight; }
     public String getGender() { return gender; }
 
-    // Updates the user's current weight
+    // Allows changing the user weight while keeping other values locked
     public void setWeight(double weight) { this.weight = weight; }
 }
 
 // =================== ABSTRACT PLAN CLASS ===================
+// Base class for MealPlan and WorkoutPlan (polymorphism)
 abstract class Plan implements Serializable {
-    protected String goal;
+    protected String goal;  // lose, gain, or maintain
 
     public Plan(String goal) {
         this.goal = goal;
     }
 
+    // Forces child classes to implement this method
     public abstract void showPlan();
 }
 
 // =================== MEAL PLAN CLASS ===================
+// Inherits from Plan and displays food based on the user goal
 class MealPlan extends Plan {
 
     public MealPlan(String goal) {
@@ -51,19 +57,22 @@ class MealPlan extends Plan {
 
         if (goal.equalsIgnoreCase("lose")) {
             System.out.println("Breakfast: Oatmeal + Banana");
-            System.out.println("Lunch: Grilled Chicken + Salad");
+            System.out.println("Lunch: Grilled Chicken + Green Salad");
             System.out.println("Dinner: Fish + Steamed Veggies");
-        } else if (goal.equalsIgnoreCase("gain")) {
-            System.out.println("Breakfast: Eggs + Rice");
-            System.out.println("Lunch: Chicken + Pasta");
-            System.out.println("Dinner: Beef + Potatoes");
-        } else {
+        } 
+        else if (goal.equalsIgnoreCase("gain")) {
+            System.out.println("Breakfast: Eggs + Rice + Milk");
+            System.out.println("Lunch: Chicken + Pasta + Juice");
+            System.out.println("Dinner: Beef + Potatoes + Milkshake");
+        } 
+        else {
             System.out.println("Balanced meal plan for maintenance.");
         }
     }
 }
 
 // =================== WORKOUT PLAN CLASS ===================
+// Updated with specific exercises, reps, and sets
 class WorkoutPlan extends Plan {
 
     public WorkoutPlan(String goal) {
@@ -75,36 +84,47 @@ class WorkoutPlan extends Plan {
         System.out.println("\n--- Workout Plan (" + goal.toUpperCase() + ") ---");
 
         if (goal.equalsIgnoreCase("lose")) {
-            System.out.println("Day 1: Cardio + Core");
-            System.out.println("Day 2: Full Body Workout");
-            System.out.println("Day 3: Rest or Light Activity");
-            System.out.println("Day 4: HIIT + Core");
-            System.out.println("Day 5: Stretch + Recovery");
-        } else if (goal.equalsIgnoreCase("gain")) {
+            System.out.println("Day 1: Cardio (Running 30 min)");
+            System.out.println("       Planks: 3 sets × 45 sec");
+            System.out.println("Day 2: Full Body (Light Weights)");
+            System.out.println("       Squats: 3×12, Push-ups: 3×12, Dumbbell Row: 3×12");
+            System.out.println("Day 3: Rest or Light Activity (Walking 30 min)");
+            System.out.println("Day 4: HIIT Training (20 minutes)");
+            System.out.println("       Mountain Climbers: 4×20, Burpees: 4×10");
+            System.out.println("Day 5: Core + Stretching");
+            System.out.println("       Leg Raises: 4×15, Crunches: 4×20");
+        } 
+        else if (goal.equalsIgnoreCase("gain")) {
             System.out.println("Day 1: Chest & Triceps");
+            System.out.println("       Bench Press: 4×8, Chest Fly: 4×10, Tricep Dips: 4×12");
             System.out.println("Day 2: Back & Biceps");
-            System.out.println("Day 3: Rest");
+            System.out.println("       Deadlift: 4×6, Lat Pull Down: 4×10, Bicep Curls: 4×12");
+            System.out.println("Day 3: Rest (Muscle Recovery)");
             System.out.println("Day 4: Legs & Shoulders");
+            System.out.println("       Squats: 4×8, Leg Press: 4×10, Shoulder Press: 4×10");
             System.out.println("Day 5: Core + Strength");
-        } else {
+            System.out.println("       Weighted Sit-ups: 4×15, Farmer Walk: 3×60 sec");
+        } 
+        else {
             System.out.println("Balanced training for overall fitness.");
         }
     }
 }
 
 // =================== FITNESS TRACKER CLASS ===================
+// Handles weight recording, editing, meal & workout plans, and saving progress
 class FitnessTracker implements Serializable {
     private User user;
     private String goal;
     private double targetCalories;
 
-    // Current week weights
+    // Weight tracking for current week
     private List<Double> weeklyWeights = new ArrayList<>();
 
-    // Stores previous week's weights
+    // Stores the previous week's weights
     private List<Double> lastWeekWeights = new ArrayList<>();
 
-    // Using inheritance for plans
+    // Composition: Tracker HAS MealPlan and WorkoutPlan objects
     private MealPlan mealPlan;
     private WorkoutPlan workoutPlan;
 
@@ -117,12 +137,16 @@ class FitnessTracker implements Serializable {
         this.workoutPlan = new WorkoutPlan(goal);
     }
 
-    // Calorie Calculation based on BMR + goal modifiers
+    // =================== CALORIE CALCULATION (BMR formulas) ===================
     private double calculateCalories(User user) {
         double bmr;
+
+        // Male BMR calculation
         if (user.getGender().equalsIgnoreCase("M")) {
             bmr = 66.47 + (13.75 * user.getWeight()) + (5.003 * user.getHeight()) - (6.755 * user.getAge());
-        } else {
+        } 
+        // Female BMR
+        else {
             bmr = 655.1 + (9.563 * user.getWeight()) + (1.850 * user.getHeight()) - (4.676 * user.getAge());
         }
 
@@ -133,17 +157,14 @@ class FitnessTracker implements Serializable {
         };
     }
 
-    // Record Weight (resets every 7 days)
+    // =================== RECORD WEIGHT ===================
+    // Saves and resets week if 7 days complete
     public void recordWeight(double newWeight) {
-        // If week completed (7 days), move data to lastWeek list
         if (weeklyWeights.size() == 7) {
-            lastWeekWeights = new ArrayList<>(weeklyWeights);
-
+            lastWeekWeights = new ArrayList<>(weeklyWeights);  // Save previous week
+            weeklyWeights.clear(); // Start new week
             System.out.println("\n--- WEEK COMPLETE ---");
-            System.out.println("Your previous week's data has been saved!");
-            System.out.println("A new week has started.\n");
-
-            weeklyWeights.clear();
+            System.out.println("Previous week has been saved. New week started!\n");
         }
 
         weeklyWeights.add(newWeight);
@@ -151,14 +172,14 @@ class FitnessTracker implements Serializable {
         System.out.println("Weight recorded for Day " + weeklyWeights.size());
     }
 
-    // Edit specific day weight (within current week)
+    // =================== EDIT WEIGHT ===================
     public void editWeight(int day, double newWeight) {
         if (weeklyWeights.isEmpty()) {
             System.out.println("No weights recorded yet!");
             return;
         }
         if (day <= 0 || day > weeklyWeights.size()) {
-            System.out.println("Invalid day! You can only edit recorded days.");
+            System.out.println("Invalid day! Choose a valid recorded day.");
             return;
         }
         weeklyWeights.set(day - 1, newWeight);
@@ -166,7 +187,7 @@ class FitnessTracker implements Serializable {
         System.out.println("Updated weight for Day " + day + " successfully!");
     }
 
-    // Show last week's saved weights
+    // =================== DISPLAY LAST WEEK ===================
     public void showLastWeek() {
         System.out.println("\n=== LAST WEEK RECORDED DATA ===");
 
@@ -180,7 +201,7 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // Show 7-Day Progress of current week
+    // =================== CURRENT WEEK PROGRESS ===================
     public void showProgress() {
         System.out.println("\n=== CURRENT WEEK PROGRESS ===");
         if (weeklyWeights.isEmpty()) {
@@ -192,44 +213,32 @@ class FitnessTracker implements Serializable {
         }
     }
 
-    // Show Meal Plan
-    public void showMealPlan() {
-        mealPlan.showPlan();
-    }
+    // =================== DISPLAY PLANS ===================
+    public void showMealPlan() { mealPlan.showPlan(); }
+    public void showWorkoutPlan() { workoutPlan.showPlan(); }
 
-    // Show Workout Plan
-    public void showWorkoutPlan() {
-        workoutPlan.showPlan();
-    }
-
-    // Weekly Summary (only if more than one day recorded)
+    // =================== WEEKLY SUMMARY ===================
     public void showWeeklySummary() {
         System.out.println("\n=== WEEKLY SUMMARY REPORT ===");
         if (weeklyWeights.size() < 2) {
-            System.out.println("You need at least 2 recorded weights to generate a summary.");
+            System.out.println("Record at least 2 weights to generate a summary.");
             return;
         }
 
-        double startWeight = weeklyWeights.get(0);
-        double currentWeight = weeklyWeights.get(weeklyWeights.size() - 1);
-        double totalChange = currentWeight - startWeight;
-        double roundedCalories = Math.round(targetCalories * 100.0) / 100.0;
-        double roundedChange = Math.round(totalChange * 100.0) / 100.0;
+        double start = weeklyWeights.get(0);
+        double current = weeklyWeights.get(weeklyWeights.size() - 1);
+        double change = current - start;
 
         System.out.println("User: " + user.getName());
-        System.out.println("Start Weight: " + startWeight + " kg");
-        System.out.println("Current Weight: " + currentWeight + " kg");
-        System.out.println("Total Change: " + roundedChange + " kg");
-        System.out.println("Average Calories: " + roundedCalories + " kcal/day");
+        System.out.println("Start Weight: " + start + " kg");
+        System.out.println("Current Weight: " + current + " kg");
+        System.out.println("Total Change: " + change + " kg");
+        System.out.println("Calories Target: " + Math.round(targetCalories) + " kcal/day");
         System.out.println("Goal: " + goal);
 
-        if (totalChange < 0) {
-            System.out.println("Result: Great job! You lost " + Math.abs(roundedChange) + " kg this week!");
-        } else if (totalChange > 0) {
-            System.out.println("Result: You gained " + roundedChange + " kg — keep training hard!");
-        } else {
-            System.out.println("Result: No change yet — stay consistent!");
-        }
+        if (change < 0) System.out.println("Great job! You lost weight!");
+        else if (change > 0) System.out.println("You gained weight — awesome for bulking!");
+        else System.out.println("No change yet — keep going!");
 
         System.out.println("=================================\n");
     }
@@ -238,6 +247,7 @@ class FitnessTracker implements Serializable {
 }
 
 // =================== MAIN CLASS ===================
+// Controls user menu, saves and loads progress
 public class Main {
     private static Scanner sc = new Scanner(System.in);
 
@@ -246,10 +256,9 @@ public class Main {
         System.out.print("Enter your name: ");
         String name = sc.nextLine();
 
-        // Try loading saved data
+        // Load saved data or create new user
         FitnessTracker tracker = loadUserData(name);
 
-        // If no saved file exists, create new profile
         if (tracker == null) {
             System.out.print("Enter your age: ");
             int age = sc.nextInt();
@@ -257,19 +266,19 @@ public class Main {
             double height = sc.nextDouble();
             System.out.print("Enter your weight (kg): ");
             double weight = sc.nextDouble();
-            sc.nextLine(); // consume newline
+            sc.nextLine();
             System.out.print("Gender (M/F): ");
             String gender = sc.nextLine();
             System.out.print("Goal (lose/gain/maintain): ");
             String goal = sc.nextLine();
 
-            User user = new User(name, age, height, weight, gender);
-            tracker = new FitnessTracker(user, goal);
-            System.out.println("\nNew profile created successfully!");
+            tracker = new FitnessTracker(new User(name, age, height, weight, gender), goal);
+            System.out.println("\nProfile created successfully!");
         } else {
-            System.out.println("Welcome back, " + name + "! Your data has been loaded.");
+            System.out.println("Welcome back, " + name + "!");
         }
 
+        // =================== MENU ===================
         int choice;
         do {
             System.out.println("\n=== MENU ===");
@@ -287,53 +296,48 @@ public class Main {
             sc.nextLine();
 
             switch (choice) {
-                case 1 -> {
-                    double roundedCalories = Math.round(tracker.getTargetCalories() * 100.0) / 100.0;
-                    System.out.println("Target Calories: " + roundedCalories + " kcal/day");
-                }
+                case 1 -> System.out.println("Calorie Target: " + Math.round(tracker.getTargetCalories()) + " kcal/day");
                 case 2 -> tracker.showMealPlan();
                 case 3 -> tracker.showWorkoutPlan();
                 case 4 -> {
                     System.out.print("Enter today's weight (kg): ");
-                    double w = sc.nextDouble();
-                    tracker.recordWeight(w);
-                    saveUserData(name, tracker); // Auto-save after recording
+                    tracker.recordWeight(sc.nextDouble());
+                    saveUserData(name, tracker);
                 }
                 case 5 -> tracker.showProgress();
                 case 6 -> saveUserData(name, tracker);
                 case 7 -> tracker.showWeeklySummary();
                 case 8 -> {
-                    System.out.print("Enter the day number you want to edit: ");
+                    System.out.print("Enter day to edit: ");
                     int day = sc.nextInt();
-                    System.out.print("Enter the correct weight (kg): ");
-                    double correctedWeight = sc.nextDouble();
-                    tracker.editWeight(day, correctedWeight);
+                    System.out.print("Enter new weight (kg): ");
+                    double newWeight = sc.nextDouble();
+                    tracker.editWeight(day, newWeight);
                     saveUserData(name, tracker);
                 }
                 case 9 -> tracker.showLastWeek();
-                default -> System.out.println("Invalid choice! Try again.");
+                default -> System.out.println("Invalid choice!");
             }
         } while (choice != 6);
 
         System.out.println("Goodbye! Stay consistent and healthy!");
     }
 
-    // Save Data to File
+    // =================== SAVE & LOAD METHODS ===================
     private static void saveUserData(String name, FitnessTracker tracker) {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(name + ".dat"))) {
             oos.writeObject(tracker);
-            System.out.println("Data saved successfully!");
+            System.out.println("Data saved!");
         } catch (IOException e) {
             System.out.println("Error saving data: " + e.getMessage());
         }
     }
 
-    // Load Data from File
     private static FitnessTracker loadUserData(String name) {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(name + ".dat"))) {
             return (FitnessTracker) ois.readObject();
         } catch (Exception e) {
-            return null; // if no file found or any error
+            return null;
         }
     }
 }
